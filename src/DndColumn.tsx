@@ -1,10 +1,11 @@
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import {
   DndContext,
   closestCenter,
   PointerSensor,
   useSensor,
   useSensors,
+  DragEndEvent,
 } from "@dnd-kit/core";
 import {
   arrayMove,
@@ -13,6 +14,10 @@ import {
   useSortable,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
+import {
+  restrictToVerticalAxis,
+  restrictToParentElement,
+} from "@dnd-kit/modifiers";
 
 type Item = {
   id: string;
@@ -32,10 +37,11 @@ const defaultItems: Item[] = [
 
 const DndColumn = () => {
   const [items, setItems] = useState(defaultItems);
+  const containerRef = useRef<HTMLDivElement>(null);
 
   const sensors = useSensors(useSensor(PointerSensor));
 
-  function handleDragEnd(event: any) {
+  function handleDragEnd(event: DragEndEvent) {
     const { active, over } = event;
 
     console.log("Drag event:", { active: active?.id, over: over?.id });
@@ -57,8 +63,9 @@ const DndColumn = () => {
       sensors={sensors}
       collisionDetection={closestCenter}
       onDragEnd={handleDragEnd}
+      modifiers={[restrictToVerticalAxis, restrictToParentElement]}
     >
-      <div className="droppable-container">
+      <div className="droppable-container" ref={containerRef}>
         <SortableContext
           items={items.map((item) => item.id)}
           strategy={verticalListSortingStrategy}
